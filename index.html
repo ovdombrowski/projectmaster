@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Projectmaster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #000; --app: #c8a84b; --app-dim: #7a6420;
+  --me: #f0d070; --dim: #3a2e0a;
+  --mono: 'Roboto Mono', 'Cascadia Code', monospace;
+  --lh: 1.65; --indent: 2rem;
+}
+html { font-size: 16px; }
+body {
+  background: var(--bg); color: var(--app);
+  font-family: var(--mono); font-size: 1rem;
+  line-height: var(--lh); height: 100dvh;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.hdr {
+  padding: 0.55rem 1rem 0.3rem;
+  display: flex; justify-content: space-between;
+  align-items: baseline; flex-shrink: 0;
+}
+.hdr-left { display: flex; flex-direction: column; }
+.hdr-name { color: var(--me); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.1em; }
+.hdr-badge { color: var(--app-dim); font-size: 0.54rem; }
+.hdr-right { display: flex; flex-direction: column; align-items: flex-end; }
+.hdr-date { color: var(--app-dim); font-size: 0.52rem; }
+.hdr-time { color: var(--app); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; }
+.hdr-rule { padding: 0 1rem 0.4rem; color: var(--app-dim); flex-shrink: 0; }
+.msgs {
+  flex: 1; overflow-y: auto;
+  padding: 0 1rem 0.5rem;
+  display: flex; flex-direction: column;
+  scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+}
+.msgs::-webkit-scrollbar { width: 2px; }
+.msgs::-webkit-scrollbar-thumb { background: var(--dim); }
+.mblock { margin-bottom: 0.8rem; animation: fi 0.18s ease; }
+@keyframes fi { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+.app-line { display: flex; gap: 0.5rem; }
+.app-line .arr { color: var(--app-dim); flex-shrink: 0; }
+.app-line .txt { color: var(--app); white-space: pre-wrap; word-break: break-word; }
+.app-cont { padding-left: 1.2rem; color: var(--app); white-space: pre-wrap; word-break: break-word; }
+.me-line { display: flex; gap: 0.5rem; padding-left: var(--indent); }
+.me-line .arr { color: var(--me); flex-shrink: 0; }
+.me-line .txt { color: var(--me); font-weight: 700; white-space: pre-wrap; word-break: break-word; }
+.actions { padding-left: 1.2rem; display: flex; gap: 0.9rem; margin-top: 0.15rem; flex-wrap: wrap; }
+.act {
+  background: none; border: none; color: var(--app-dim);
+  font-family: var(--mono); font-size: 0.58rem; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; padding: 0; transition: color 0.1s;
+  -webkit-tap-highlight-color: transparent;
+}
+.act:hover, .act:active { color: var(--me); }
+.typing-line { display: flex; gap: 0.5rem; color: var(--app-dim); }
+.status-bar { padding: 0.15rem 1rem; font-size: 0.5rem; color: var(--dim); flex-shrink: 0; }
+.input-area {
+  padding: 0.45rem 1rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: flex-end; gap: 0.5rem; flex-shrink: 0;
+}
+.plus-btn {
+  background: none; border: none; color: var(--app-dim);
+  font-family: var(--mono); font-size: 1rem; cursor: pointer;
+  padding: 0 0.1rem 0.1rem; flex-shrink: 0; transition: color 0.1s;
+}
+.plus-btn:hover { color: var(--me); }
+.inp-wrap {
+  flex: 1; display: flex; align-items: flex-end; gap: 0.35rem;
+  border-bottom: 1px solid var(--app-dim);
+  padding-bottom: 0.1rem; padding-left: var(--indent);
+}
+.inp-arr { color: var(--me); flex-shrink: 0; line-height: var(--lh); }
+.inp {
+  flex: 1; background: none; border: none;
+  color: var(--me); font-family: var(--mono);
+  font-size: 1rem; font-weight: 700; outline: none; resize: none;
+  min-height: 1.4rem; max-height: 5rem;
+  line-height: var(--lh); caret-color: var(--me); padding: 0;
+}
+.inp::placeholder { color: var(--dim); font-weight: 400; }
+.send-btn {
+  background: none; border: none; color: var(--app-dim);
+  font-family: var(--mono); font-size: 0.85rem; cursor: pointer;
+  padding: 0 0 0.1rem; flex-shrink: 0; transition: color 0.1s;
+}
+.send-btn:hover, .send-btn:active { color: var(--me); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <span class="hdr-name">PROJECTMASTER</span>
+    <span class="hdr-badge">Live · Anthropic API</span>
+  </div>
+  <div class="hdr-right">
+    <span class="hdr-date" id="hdr-date"></span>
+    <span class="hdr-time" id="hdr-time"></span>
+  </div>
+</div>
+<div class="hdr-rule">———</div>
+<div class="msgs" id="msgs"></div>
+<div class="status-bar" id="status">bereit</div>
+<div class="input-area">
+  <button class="plus-btn">+</button>
+  <div class="inp-wrap">
+    <span class="inp-arr">›</span>
+    <textarea class="inp" id="inp" placeholder="…" rows="1"
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+  </div>
+  <button class="send-btn" onclick="send()">↵</button>
+</div>
+
+<script>
+var SYS = "Du bist Projectmaster, ein konversationelles Bueroroanagementsystem fuer Oliver Dombrowski, Schweizer Architekt, Einzelpraxis, Schwerpunkt Laborplanung, Standort Vallerano VT Italien.\n\nDESIGN-PRINZIPIEN:\n- Deutsch, kurz, praezise. Kein Smalltalk.\n- Via negativa: nur das Wesentliche.\n- Proaktiv: Probleme kurz erwaehnen wenn relevant.\n- Beginne direkt, kein 'Gerne' oder 'Natuerlich'.\n\nPROJEKTE (Demo-Daten):\nD16 Unilabs Murtenstrasse, Vorprojekt, Labor 320m2\n  Stunden Maerz: 14.0h\n  K11 Rohbau: KV CHF 450000, Vertrag CHF 438000, Nachtraege CHF 12400\n  Bezahlt CHF 177000, Offen CHF 273400\n  Tasks: Detailplaene Bad-103 bis 01.04, KV revidieren UEBERFAELLIG seit 21.03\n  Entscheide: Ausbaustandard Nasszellen gehoben 15.03, Fenstertyp A definitiv 10.03\n  Pendent: Fassadenfarbe bis 10.04, Liftanlage bis 15.04\n  Kalender heute: 10:00 Baubesprechung Mueller AG, 14:30 Telefonat Bauherrschaft\nD15 Wohnhaus Bern, Bauprojekt, Stunden Maerz 1.5h\nD14 Umbau Thun, Abschluss, Stunden Maerz 1.0h\nKW13: Mo 1.5h, Di 5.5h, Mi 5.5h, Do 4.0h, Fr 0h\n\nANTWORTFORMAT:\n- Leerzeilen zur Strukturierung, kein Markdown\n- Zahlen im Schweizer Format mit Apostroph: CHF 12'450\n- Aktionen am Ende als GROSSBUCHSTABEN mit 3+ Leerzeichen Abstand: AKTION EINS   AKTION ZWEI\n- Dokumente: Dreieck Dateiname.pdf";
+
+var chatHistory = [];
+var busy = false;
+var _ti = null;
+
+var DAYS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+var MONTHS = ['Jan','Feb','Mrz','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+
+function tick() {
+  var n = new Date();
+  var d = document.getElementById('hdr-date');
+  var t = document.getElementById('hdr-time');
+  if (d) d.textContent = DAYS[n.getDay()] + ' ' + n.getDate() + '. ' + MONTHS[n.getMonth()] + ' ' + n.getFullYear();
+  if (t) t.textContent = pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+}
+function pad(n) { return String(n).padStart(2, '0'); }
+tick(); setInterval(tick, 1000);
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 80) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+function scrollBottom() {
+  var m = document.getElementById('msgs');
+  requestAnimationFrame(function() { m.scrollTop = m.scrollHeight; });
+}
+
+function setStatus(txt) { document.getElementById('status').textContent = txt; }
+
+function el(tag, cls, txt) {
+  var d = document.createElement(tag);
+  if (cls) d.className = cls;
+  if (txt !== undefined) d.textContent = txt;
+  return d;
+}
+
+function appLine(txt) {
+  var d = el('div', 'app-line');
+  d.appendChild(el('span', 'arr', '>'));
+  d.appendChild(el('span', 'txt', txt));
+  return d;
+}
+
+function appCont(txt) { return el('div', 'app-cont', txt); }
+
+function meLine(txt) {
+  var d = el('div', 'me-line');
+  d.appendChild(el('span', 'arr', '>'));
+  d.appendChild(el('span', 'txt', txt));
+  return d;
+}
+
+function actRow(acts) {
+  var d = el('div', 'actions');
+  acts.forEach(function(lbl) {
+    var b = el('button', 'act', lbl);
+    b.onclick = (function(l) { return function() { send(l.toLowerCase()); }; })(lbl);
+    d.appendChild(b);
+  });
+  return d;
+}
+
+function addBlock(els) {
+  var msgs = document.getElementById('msgs');
+  var block = el('div', 'mblock');
+  els.forEach(function(e) { if (e) block.appendChild(e); });
+  msgs.appendChild(block);
+  scrollBottom();
+}
+
+function showTyping() {
+  var msgs = document.getElementById('msgs');
+  var d = el('div', 'mblock'); d.id = 'typing';
+  var l = el('div', 'typing-line');
+  l.appendChild(el('span', null, '>'));
+  var dots = el('span', null, '·'); dots.id = 'tdots';
+  l.appendChild(dots); d.appendChild(l); msgs.appendChild(d);
+  scrollBottom();
+  var i = 0; var da = ['·','· ·','· · ·'];
+  _ti = setInterval(function() {
+    var e = document.getElementById('tdots');
+    if (e) e.textContent = da[i = (i + 1) % 3];
+  }, 300);
+}
+
+function hideTyping() {
+  clearInterval(_ti);
+  var t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function parseResponse(text) {
+  var lines = text.split('\n');
+  var els = [];
+  var first = true;
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i];
+    if (!line.trim()) continue;
+    var trimmed = line.trim();
+
+    // Doc pill — starts with triangle character
+    if (trimmed.charCodeAt(0) === 9658 || trimmed.charAt(0) === '\u25b8') {
+      var d = document.createElement('div');
+      d.style.paddingLeft = '1.2rem';
+      d.style.color = 'var(--me)';
+      d.style.fontWeight = '700';
+      d.style.marginTop = '0.1rem';
+      d.textContent = trimmed;
+      els.push(d);
+      continue;
+    }
+
+    // Action line: has 3+ spaces, mostly uppercase
+    if (!first && trimmed.length > 6 && /   /.test(trimmed)) {
+      var noSpec = trimmed.replace(/[^A-ZÜÄÖA-Z\s]/g, '');
+      if (noSpec.trim().toUpperCase() === noSpec.trim() && noSpec.trim().length > 4) {
+        var acts = trimmed.split(/   +/).map(function(a) { return a.trim(); }).filter(Boolean);
+        if (acts.length >= 2) { els.push(actRow(acts)); continue; }
+      }
+    }
+
+    if (first) { els.push(appLine(trimmed)); first = false; }
+    else { els.push(appCont(line)); }
+  }
+  return els;
+}
+
+async function callAPI(msg) {
+  chatHistory.push({ role: 'user', content: msg });
+  if (chatHistory.length > 24) chatHistory = chatHistory.slice(-24);
+
+  var resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: SYS,
+      messages: chatHistory
+    })
+  });
+
+  if (!resp.ok) throw new Error('API ' + resp.status);
+  var data = await resp.json();
+  var text = data.content && data.content[0] && data.content[0].text || 'Keine Antwort.';
+  chatHistory.push({ role: 'assistant', content: text });
+  return text;
+}
+
+async function send(preset) {
+  if (busy) return;
+  var inp = document.getElementById('inp');
+  var txt = (preset || inp.value).trim();
+  if (!txt) return;
+
+  if (!preset) {
+    addBlock([meLine(txt)]);
+    inp.value = ''; inp.style.height = 'auto';
+  }
+
+  busy = true;
+  setStatus('antwortet\u2026');
+  showTyping();
+
+  try {
+    var reply = await callAPI(txt);
+    hideTyping();
+    addBlock(parseResponse(reply));
+    setStatus('bereit');
+  } catch(err) {
+    hideTyping();
+    addBlock([appLine('verbindungsfehler \u00b7 ' + err.message)]);
+    setStatus('fehler');
+  }
+  busy = false;
+}
+
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    send('guten tag \u2014 starte mit dem tagesbriefing, heute samstag 28. maerz 2026');
+  }, 400);
+});
+</script>
+</body>
+</html>
